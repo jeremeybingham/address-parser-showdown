@@ -1,0 +1,141 @@
+{
+  "machine": "Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz; 4 of 14 CPUs usable and 49 GB visible; Linux 6.18.58.1-microsoft-standard-WSL2; Python 3.13.16",
+  "reference_profile": "4 CPUs, 8 GB",
+  "strings": 100000,
+  "distinct": 2439,
+  "reps": 5,
+  "parsers": {
+    "doorplate": {
+      "versions": {
+        "doorplate": "0.7.3"
+      },
+      "one": {
+        "procs": 1,
+        "passes": [
+          0.8530296250246465,
+          0.8616520840441808,
+          0.8596462670248002,
+          0.9057919890037738,
+          0.8485747840022668
+        ],
+        "load_seconds": 0.0026034179609268904,
+        "rss_after_load_mb": 26.6953125,
+        "rss_after_parses_mb": 29.06640625,
+        "pss_total_after_load_mb": 19.2060546875,
+        "per_second": 116326.91705402947,
+        "median_s": 0.8596462670248002,
+        "fastest_s": 0.8485747840022668,
+        "slowest_s": 0.9057919890037738
+      },
+      "4": {
+        "procs": 4,
+        "passes": [
+          0.22084165702108294,
+          0.2182308379560709,
+          0.32256897300248966,
+          0.3577683210023679,
+          0.3516804769751616
+        ],
+        "load_seconds": 0.0012204080121591687,
+        "rss_after_load_mb": 19.67578125,
+        "rss_after_parses_mb": 22.01953125,
+        "pss_total_after_load_mb": 35.556640625,
+        "per_second": 310011.2173504926,
+        "median_s": 0.32256897300248966,
+        "fastest_s": 0.2182308379560709,
+        "slowest_s": 0.3577683210023679
+      },
+      "install_mb": 6.496004104614258,
+      "install_what": "package and required packages: doorplate"
+    },
+    "usaddress": {
+      "versions": {
+        "usaddress": "0.5.16",
+        "python-crfsuite": "0.9.12"
+      },
+      "one": {
+        "procs": 1,
+        "passes": [
+          11.077803822990973,
+          11.06640154501656,
+          11.083064096979797,
+          11.050389323965646,
+          11.061116447031964
+        ],
+        "load_seconds": 0.011429680977016687,
+        "rss_after_load_mb": 27.20703125,
+        "rss_after_parses_mb": 27.2890625,
+        "pss_total_after_load_mb": 18.9228515625,
+        "per_second": 9036.361060387526,
+        "median_s": 11.06640154501656,
+        "fastest_s": 11.050389323965646,
+        "slowest_s": 11.083064096979797
+      },
+      "4": {
+        "procs": 4,
+        "passes": [
+          3.7516542060184292,
+          2.9138410440064035,
+          2.819116157013923,
+          3.787049930950161,
+          3.8512474659946747
+        ],
+        "load_seconds": 0.011082181008532643,
+        "rss_after_load_mb": 20.34375,
+        "rss_after_parses_mb": 20.42578125,
+        "pss_total_after_load_mb": 41.7734375,
+        "per_second": 26654.90861060151,
+        "median_s": 3.7516542060184292,
+        "fastest_s": 2.819116157013923,
+        "slowest_s": 3.8512474659946747
+      },
+      "install_mb": 4.8421525955200195,
+      "install_what": "package and required packages: probableparsing, python-crfsuite, usaddress"
+    },
+    "libpostal": {
+      "versions": {
+        "libpostal": "25099c506612b34b23b1bfe286ca6321fcf06f35",
+        "data_checksum": "a42c356d1283c7e1ff9994b6bfc0a1015956718840e1aff8a5afae7dec237762",
+        "pypostal": "1.1.11"
+      },
+      "one": {
+        "procs": 1,
+        "passes": [
+          6.718606560025364,
+          6.596404126030393,
+          6.7567943199537694,
+          6.726196959032677,
+          6.7012908910401165
+        ],
+        "load_seconds": 3.4129306729882956,
+        "rss_after_load_mb": 2957.9765625,
+        "rss_after_parses_mb": 2959.234375,
+        "pss_total_after_load_mb": 2951.6552734375,
+        "per_second": 14884.038692633681,
+        "median_s": 6.718606560025364,
+        "fastest_s": 6.596404126030393,
+        "slowest_s": 6.7567943199537694
+      },
+      "4": {
+        "procs": 4,
+        "passes": [
+          2.3293207889655605,
+          2.5920983940013684,
+          2.182218533998821,
+          2.2791673130122945,
+          2.269432535977103
+        ],
+        "load_seconds": 4.881122749997303,
+        "rss_after_load_mb": 2951.02734375,
+        "rss_after_parses_mb": 2952.27734375,
+        "pss_total_after_load_mb": 11770.9111328125,
+        "per_second": 43875.67311494721,
+        "median_s": 2.2791673130122945,
+        "fastest_s": 2.182218533998821,
+        "slowest_s": 2.5920983940013684
+      },
+      "install_mb": 2993.1339406967163,
+      "install_what": "libpostal library and model data"
+    }
+  }
+}
