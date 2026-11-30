@@ -1,9 +1,11 @@
 # US address parsers on equal terms: doorplate, usaddress and libpostal
 
-Report of `address-parser-showdown`, written from the pinned run [`runs/2026-11-23/`](../runs/2026-11-23/)
-(commit `7710d79`, doorplate 0.7.1). It follows the v0.1.0 report of the run [`runs/2026-11-16/`](../runs/2026-11-16/)
-(doorplate 0.6.0), which is kept unchanged as [`REPORT-2026-11-16.md`](REPORT-2026-11-16.md); section 6.5 lists what changed. Every figure below comes from the 2026-11-23 run's committed
-prediction files unless it says otherwise, and can be reproduced from them (`just rescore runs/2026-11-23`). The figures
+Report of `address-parser-showdown` v0.2.0, written from the pinned run [`runs/2026-11-30/`](../runs/2026-11-30/)
+(commit `9a41391`, doorplate 0.7.3). It follows the report of the run [`runs/2026-11-23/`](../runs/2026-11-23/)
+(doorplate 0.7.1), kept unchanged as [`REPORT-2026-11-23.md`](REPORT-2026-11-23.md), and the v0.1.0 report of the run
+[`runs/2026-11-16/`](../runs/2026-11-16/) (doorplate 0.6.0), kept as [`REPORT-2026-11-16.md`](REPORT-2026-11-16.md);
+section 6.6 lists what changed for v0.2.0. Every figure below comes from the 2026-11-30 run's committed
+prediction files unless it says otherwise, and can be reproduced from them (`just rescore runs/2026-11-30`). The figures
 in sections 7.4 and 7.5 come from `tools/report/breakdown.py`, which scores the same committed predictions.
 
 **Conflict of interest.** doorplate's author built this repository, labeled the golden set and wrote this report.
@@ -11,28 +13,29 @@ Section 10 lists what was done about that and what it does not cover.
 
 ## 1. Abstract
 
-Three US address parsers were compared on equal terms: doorplate 0.7.1 (rules), usaddress 0.5.16 (a conditional random
+Three US address parsers were compared on equal terms: doorplate 0.7.3 (rules), usaddress 0.5.16 (a conditional random
 field) and libpostal with Senzing's 1.2.0 model (an averaged-perceptron CRF trained on OpenStreetMap and
 OpenAddresses). All three are read through adapters into one neutral label schema and scored on character spans. The
 sets are a new hand-labeled golden set of 2,439 records in three difficulty tiers, four outside sets used as neutral
 parts, and each parser's home test files, which are reported apart. The headline is the pre-registered Parser Score
 (formula version 1, fixed before the first run): coarse record accuracy, half on the golden set's three tiers and half
-on the neutral parts. doorplate scores 91.8 (95% bootstrap interval 90.7 to 92.9), usaddress 84.7 (83.4 to 86.0) and
-libpostal 80.8 (79.5 to 82.2). The ranking holds in every sensitivity row, including with each set left out.
+on the neutral parts. doorplate scores 92.0 (95% bootstrap interval 90.9 to 93.1), usaddress 84.9 (83.6 to 86.2) and
+libpostal 81.0 (79.7 to 82.3). The ranking holds in every sensitivity row, including with each set left out.
 
 On the golden set's random public stratum alone (829 records drawn at random from public records), the three are
 close: 93.7, 93.0 and 91.3 for doorplate, usaddress and libpostal. On that stratum, doorplate against usaddress is not
 a significant difference (exact McNemar p = 0.29), while doorplate against libpostal (p < 0.001) and usaddress against
 libpostal (p = 0.04) are. Most of the spread in the Parser Score comes from rarer shapes: rural routes, military
-lines, units in unusual places and typos. Two changes were made after the first run; both are in section 6 and
-neither changes the ranking. doorplate is about seven times faster than libpostal and 13 times faster than usaddress
+lines, units in unusual places and typos. Two changes were made after the first run, and one gold reading was
+settled before this run (a letter joined to the house number, `31B`); all three are in section 6 and none changes the
+ranking. doorplate is about eight times faster than libpostal and 13 times faster than usaddress
 in one process, and libpostal needs about 3 GB of memory and disk where the other two need under 30 MB.
 
 ## 2. Parsers and versions
 
 | Parser | Version and pins | Method | Labels |
 |---|---|---|---|
-| doorplate | 0.7.1 | Hand-written rules in Rust, with Python bindings | usaddress's label names (fine) |
+| doorplate | 0.7.3 | Hand-written rules in Rust, with Python bindings | usaddress's label names (fine) |
 | usaddress | 0.5.16, python-crfsuite 0.9.12, default model | Linear-chain CRF (Lafferty et al. 2001) through python-crfsuite | fine (pre-type, pre-modifier, ...) |
 | libpostal | commit `25099c50`, Senzing model (parser 1.2.0), data checksum `a42c356d…`, pypostal 1.1.11 | CRF trained with averaged perceptron on OpenStreetMap and OpenAddresses | coarse (`road`, `house_number`, `unit`, ...) |
 
@@ -76,7 +79,10 @@ than one reading for every set and every parser:
 
 Two other candidates were considered and left to the gold: `EXT` after a street, and a compass word that starts a city
 (`S Elgin`). A card can also carry its own accepted readings (`alternatives`). An example is a street that could also
-be read as a route; section 6 covers the 140 highway cards that got one after the first run.
+be read as a route; section 6 covers the 140 highway cards that got one after the first run, and the 18
+`number-letter` cards that got one before the v0.2.0 run. For v0.2.0 the `source` line of each convention was
+restated to say what was checked (the parsers' label lists) and what was not (their training data); the readings did
+not change.
 
 ## 5. The sets
 
@@ -214,6 +220,41 @@ libpostal's model data was downloaded again for it and matches the pinned checks
 Sections 6.3 and 6.4 describe the labeling and the first run, and are unchanged: the adjudication counts in 6.3 were
 measured once, with the doorplate release of that time.
 
+### 6.6 The v0.2.0 run (2026-11-30)
+
+The run [`runs/2026-11-30/`](../runs/2026-11-30/) is the v0.2.0 run (tracker #49). Every decision for it was made
+before it ran:
+
+1. **The `number-letter` reading** (owner, #47 and #62). The v0.1.0 and 2026-11-23 reports listed it as an open
+   question: on 18 cards the gold read a letter joined to the number (`31B Cedar St`) as house number `31` and unit
+   `B`, a reading no parser makes. The owner decided that `31B` reads as the house number, and kept the house/unit
+   split as an accepted alternative. A rule that reads only the gold added one alternative per card
+   (`tools/golden/number_letter_alt.py`, label log phase `schema`); spans, marks and tiers are unchanged. This is the
+   only change to the gold.
+2. **doorplate 0.7.3** (from PyPI) in place of 0.7.1. usaddress 0.5.16 and libpostal `25099c50` with the same model
+   data are unchanged, and were still the latest releases.
+3. **The formula** stays version 1, and the conventions' readings are unchanged (their `source` lines were restated,
+   section 4).
+4. **The run itself** runs only doorplate, usaddress and libpostal. The three Rust parsers stay in their appendix
+   ([`report/RUST-PARSERS.md`](RUST-PARSERS.md)).
+
+Every prediction file of the run is byte-identical to the 2026-11-23 run's, for all three parsers and every set:
+doorplate 0.7.3 parses these sets exactly as 0.7.1 does. So every change in the scores comes from the
+`number-letter` alternative, and only the golden `normal` tier moves: 17 of the 18 cards are in `normal`, and the
+other is a `hard` card flagged `ambiguous`, which is reported apart and not scored.
+
+| Figure | run 2026-11-23 | run 2026-11-30 |
+|---|---|---|
+| Parser Score, doorplate / usaddress / libpostal | 91.8 / 84.7 / 80.8 | 92.0 / 84.9 / 81.0 |
+| golden `normal`, same order | 94.9 / 93.6 / 91.8 | 96.0 / 94.6 / 92.8 |
+| golden `normal`, records no parser reads right | 66 | 49 |
+| `number-letter` class (26 records), same order | 26.9 / 15.4 / 11.5 | 84.6 / 73.1 / 65.4 |
+| golden `hard`, `nightmare`, every outside set | | unchanged |
+
+Each parser gains 0.2 points, and the ranking holds in every sensitivity row. Speed was measured again (section 8).
+The history of every doorplate release on PyPI, 0.1.0 to 0.7.3, scored on this run, is in
+[`report/RELEASES.md`](RELEASES.md).
+
 ## 7. Scoring and results
 
 ### 7.1 How a record is scored
@@ -234,19 +275,19 @@ field F1 score is the same sum over micro field F1.
 
 | Parser | Parser Score (95% interval) | Field F1 score (95% interval) |
 |---|---|---|
-| doorplate | **91.8** (90.7 to 92.9) | 97.9 (97.6 to 98.1) |
-| usaddress | **84.7** (83.4 to 86.0) | 95.7 (95.3 to 96.1) |
-| libpostal | **80.8** (79.5 to 82.2) | 93.4 (92.8 to 93.9) |
+| doorplate | **92.0** (90.9 to 93.1) | 97.9 (97.6 to 98.2) |
+| usaddress | **84.9** (83.6 to 86.2) | 95.8 (95.4 to 96.1) |
+| libpostal | **81.0** (79.7 to 82.3) | 93.4 (92.9 to 93.9) |
 
 | Sensitivity | doorplate | usaddress | libpostal | Ranking |
 |---|---|---|---|---|
-| formula weights | 91.8 | 84.7 | 80.8 | doorplate > usaddress > libpostal |
-| equal weights over parts | 92.5 | 85.7 | 82.1 | same |
-| doubtful records put back | 91.3 | 84.3 | 80.6 | same |
-| without doorplate suite | 89.9 | 81.7 | 77.9 | same |
-| without geocode `dev` | 91.4 | 84.2 | 80.9 | same |
+| formula weights | 92.0 | 84.9 | 81.0 | doorplate > usaddress > libpostal |
+| equal weights over parts | 92.7 | 85.8 | 82.2 | same |
+| doubtful records put back | 91.5 | 84.5 | 80.7 | same |
+| without doorplate suite | 90.2 | 81.9 | 78.2 | same |
+| without geocode `dev` | 91.7 | 84.4 | 81.1 | same |
 | without golden | 96.8 | 91.6 | 89.4 | same |
-| without Senzing `osm` | 90.9 | 83.9 | 78.2 | same |
+| without Senzing `osm` | 91.1 | 84.1 | 78.4 | same |
 
 ### 7.3 Per part
 
@@ -254,7 +295,7 @@ Coarse record accuracy, 95% Wilson interval:
 
 | Set / part | Records | No parser right | doorplate | usaddress | libpostal |
 |---|---|---|---|---|---|
-| golden / normal | 1,568 | 66 | 94.9 (93.7 to 95.9) | 93.6 (92.2 to 94.7) | 91.8 (90.3 to 93.0) |
+| golden / normal | 1,568 | 49 | 96.0 (94.9 to 96.8) | 94.6 (93.4 to 95.7) | 92.8 (91.4 to 94.0) |
 | golden / hard | 556 | 26 | 92.4 (89.9 to 94.4) | 88.5 (85.6 to 90.9) | 70.9 (67.0 to 74.5) |
 | golden / nightmare | 226 | 32 | 73.0 (66.9 to 78.4) | 51.3 (44.8 to 57.8) | 54.0 (47.5 to 60.4) |
 | doorplate suite / natural | 16,001 | 53 | 98.6 (98.4 to 98.8) | 96.5 (96.2 to 96.7) | 95.0 (94.6 to 95.3) |
@@ -270,15 +311,15 @@ Coarse record accuracy, 95% Wilson interval:
 | libpostal / test_us_parses | 53 | 2 | 84.9 | 88.7 | 94.3 |
 
 Each parser leads on its own home set, as expected. Every row with intervals, the held-out records and the fine track
-are in [`runs/2026-11-23/results.md`](../runs/2026-11-23/results.md).
+are in [`runs/2026-11-30/results.md`](../runs/2026-11-30/results.md).
 
 ### 7.4 Per field (golden set, micro F1)
 
 | Tier | Field | doorplate | usaddress | libpostal |
 |---|---|---|---|---|
 | normal | street | 98.4 | 97.8 | 94.9 |
-| normal | unit | 84.3 | 81.9 | 80.0 |
-| normal | house number / city / state / ZIP | 98.7 to 100.0 | 98.6 to 100.0 | 97.4 to 99.9 |
+| normal | unit | 86.7 | 84.2 | 82.3 |
+| normal | house number / city / state / ZIP | 99.5 to 100.0 | 98.7 to 100.0 | 98.6 to 99.9 |
 | hard | street | 94.0 | 92.3 | 78.4 |
 | hard | unit | 92.6 | 87.9 | 61.3 |
 | hard | PO box | 92.3 | 81.1 | 45.7 |
@@ -289,8 +330,8 @@ are in [`runs/2026-11-23/results.md`](../runs/2026-11-23/results.md).
 | nightmare | route | 60.0 | 19.5 | 0.0 |
 
 libpostal has no route label, so every route in the gold is a miss for it. A route is 0.0 F1 by construction, not a
-fault of the model. The fine track (every leaf label counts) is reported apart and in no score. doorplate gets 94.4 on
-`normal`, usaddress 93.0 and libpostal 0.0, because libpostal does not split a street or a house number.
+fault of the model. The fine track (every leaf label counts) is reported apart and in no score. doorplate gets 95.5 on
+`normal`, usaddress 94.1 and libpostal 0.0, because libpostal does not split a street or a house number.
 
 ### 7.5 The golden set by stratum
 
@@ -300,10 +341,10 @@ to a random sample of real US address lines. It is reported here beside the Pars
 | Group | Records | doorplate | usaddress | libpostal |
 |---|---|---|---|---|
 | **Public, random walk (rounds 1 to 6 and 11)** | 829 | 93.7 (91.9 to 95.2) | 93.0 (91.1 to 94.5) | 91.3 (89.2 to 93.0) |
-| Public, restored rows (round 9) | 107 | 88.8 (81.4 to 93.5) | 87.9 (80.3 to 92.8) | 86.0 (78.2 to 91.3) |
+| Public, restored rows (round 9) | 107 | 90.7 (83.6 to 94.8) | 89.7 (82.5 to 94.2) | 87.9 (80.3 to 92.8) |
 | SBA PPP, as written (round 10) | 245 | 97.1 (94.2 to 98.6) | 98.8 (96.5 to 99.6) | 95.5 (92.1 to 97.5) |
 | Clean ordinary forms | 346 | 99.1 (97.5 to 99.7) | 99.1 (97.5 to 99.7) | 97.7 (95.5 to 98.8) |
-| Templates, all tiers | 1,038 | 89.1 (87.1 to 90.9) | 81.4 (78.9 to 83.7) | 72.3 (69.5 to 74.9) |
+| Templates, all tiers | 1,038 | 90.6 (88.6 to 92.2) | 82.9 (80.4 to 85.0) | 73.6 (70.8 to 76.2) |
 | Real grid and military lines (round 12) | 30 | 90.0 (74.4 to 96.5) | 73.3 (55.6 to 85.8) | 60.0 (42.3 to 75.4) |
 
 Paired differences (exact McNemar test on the records one parser reads right and the other wrong):
@@ -311,8 +352,8 @@ Paired differences (exact McNemar test on the records one parser reads right and
 | Pair | Random public stratum: A only / B only, p | Whole golden set: A only / B only, p |
 |---|---|---|
 | doorplate vs usaddress | 14 / 8, p = 0.29 | 121 / 29, p < 0.001 |
-| doorplate vs libpostal | 25 / 5, p < 0.001 | 251 / 39, p < 0.001 |
-| usaddress vs libpostal | 27 / 13, p = 0.04 | 209 / 89, p < 0.001 |
+| doorplate vs libpostal | 25 / 5, p < 0.001 | 252 / 39, p < 0.001 |
+| usaddress vs libpostal | 27 / 13, p = 0.04 | 210 / 89, p < 0.001 |
 
 On ordinary public address lines, the three parsers are within 2.5 points of each other, and doorplate and usaddress
 cannot be told apart at this size. The Parser Score's spread comes from the templates and the outside sets, which are
@@ -321,8 +362,8 @@ the random stratum. A reader whose data has rural routes, military mail, units i
 tiers.
 
 **Real text against invented text.** The shipped golden text replaces private values with invented ones. Scoring the
-same 1,312 public cards on their real (private) text gives doorplate 95.7, usaddress 93.7 and libpostal 92.8. On the
-shipped text the same cards give 94.7, 93.8 and 91.8. The invented values cost each parser at most about one point,
+same 1,312 public cards on their real (private) text gives doorplate 95.8, usaddress 93.8 and libpostal 92.9. On the
+shipped text the same cards give 94.8, 93.9 and 92.0. The invented values cost each parser at most about one point,
 and they do not change the ordering. So the concern that invented names hurt the statistical parsers more is not
 supported here.
 
@@ -334,16 +375,19 @@ is timed, without the adapter.
 
 | | doorplate | usaddress | libpostal |
 |---|---|---|---|
-| Strings per second, one process | 116,534 | 8,947 | 15,565 |
-| Strings per second, 4 processes | 360,696 | 27,999 | 45,837 |
-| Load time (import and first parse) | 0.001 s | 0.011 s | 4.325 s |
-| Memory after loading, one process | 25 MB | 27 MB | 2,958 MB |
-| Memory, 4 processes together | 31 MB | 38 MB | 11,768 MB |
+| Strings per second, one process | 116,327 | 9,036 | 14,884 |
+| Strings per second, 4 processes | 310,011 | 26,655 | 43,876 |
+| Load time (import and first parse) | 0.003 s | 0.011 s | 3.413 s |
+| Memory after loading, one process | 27 MB | 27 MB | 2,958 MB |
+| Memory, 4 processes together | 36 MB | 42 MB | 11,771 MB |
 | Install size | 6.5 MB | 4.8 MB | 2,993.1 MB |
 
-Speed varies between runs on this machine by 5 to 14%: with the same usaddress and libpostal builds, run 2026-11-16
-measured 8,952 and 14,577 strings per second in one process, and run 2026-11-15 8,395 and 12,818. doorplate's figure
-moved most because the parser changed: 0.6.0 measured 72,028 in the 2026-11-16 run.
+Speed varies between runs on this machine by 5 to 15%: with the same usaddress and libpostal builds, run 2026-11-23
+measured 8,947 and 15,565 strings per second in one process, run 2026-11-16 8,952 and 14,577, and run 2026-11-15
+8,395 and 12,818. doorplate 0.7.1 measured 116,534 in the 2026-11-23 run, so 0.7.3 is the same speed. Its 4-process
+figure is the noisiest: the passes of this run ranged from 279,510 to 458,230 (`runs/2026-11-30/speed.md`), and
+2026-11-23 measured 360,696. doorplate's figure moved most between earlier runs because the parser changed: 0.6.0
+measured 72,028 in the 2026-11-16 run.
 
 The reference profile (4 CPUs, 8 GB) is not enforced. Four libpostal processes need 11.8 GB, so
 libpostal cannot run four-wide inside that profile.
@@ -351,7 +395,7 @@ libpostal cannot run four-wide inside that profile.
 ## 9. Error analysis by shape
 
 The tables in this section give coarse record accuracy per shape class over all tiers
-(`python -m tools.report.breakdown runs/2026-11-23`). Every example string is invented for this report.
+(`python -m tools.report.breakdown runs/2026-11-30`). Every example string is invented for this report.
 
 **Where all three do well.** All three score 97% or more on plain streets (588 records), ordinary forms (249),
 directionals (331), PO boxes (92) and spelled-out states (30).
@@ -375,12 +419,12 @@ directionals (331), PO boxes (92) and spelled-out states (30).
 | typo-type | 30 | 83.3 | 83.3 | 56.7 | `77 Maple Stret` |
 | zip4-cut | 18 | 66.7 | 66.7 | 55.6 | `Zeller, MO 65000-12` |
 | box-glued | 9 | 66.7 | 33.3 | 22.2 | `POBox12` |
+| number-letter | 26 | 84.6 | 73.1 | 65.4 | `31B Cedar St` |
 
 **Where all three fail.**
 
 | Shape class | Records | doorplate | usaddress | libpostal | Example (invented) |
 |---|---|---|---|---|---|
-| number-letter (in `normal`) | 26 | 26.9 | 15.4 | 11.5 | `31B Cedar St` |
 | typo-glued | 30 | 43.3 | 43.3 | 43.3 | `8 OakSt Zeller,MO 65000` |
 | fraction-form | 16 | 62.5 | 37.5 | 18.8 | `5½ Oak St` |
 
@@ -394,12 +438,10 @@ Two readings of these tables:
   `nightmare` forms, where doorplate's rules cover more: military lines, letter streets, units before the street and
   spelled numbers. doorplate's rules were written near some of these forms, so see section 10.
 
-**An open question about the `number-letter` class.** In 19 of the 26 cards doorplate misses, the gold reads a letter
-joined to the number (`31B`) as the unit (`unit_value`). All three parsers read it as part of the house number, and
-the letter-after-number convention covers only a letter written apart, read as a suffix or a street name. This is a
-gold reading that no parser makes. It may be right (Publication 28 allows a unit written that way) or a labeling
-habit. It is not changed after the run. It is listed here and in the owner's open items, so that a later version can
-decide it, with a convention or not, before its run.
+**The `number-letter` class, settled for v0.2.0.** The earlier reports listed an open question here: on 18 cards the
+gold read a letter joined to the number (`31B`) as the unit, a reading no parser makes. Before this run the owner
+decided that `31B` reads as the house number, with the unit reading kept as an alternative (section 6.6). The class
+moved from 26.9 / 15.4 / 11.5 to 84.6 / 73.1 / 65.4, and it now sits with the shapes where the parsers differ.
 
 **The covered and adjacent pairs in `nightmare`.** A `covered` form is one that a closed rule or a fixed bug report
 handles. An `adjacent` form is a nearby form that an open issue leaves out.
@@ -412,7 +454,7 @@ handles. An `adjacent` form is a nearby form that an open issue leaves out.
 doorplate drops 7.9 points from the covered forms to the adjacent ones (15.6 for 0.6.0). usaddress rises 3.5 and
 libpostal drops 3.9. That is the pattern to expect if doorplate's lead on `nightmare` comes partly from rules written for
 the exact forms drawn. On the adjacent forms alone, doorplate leads by 16.2 points, and its interval (60.4 to 76.9) still
-overlaps the other two (44.0 to 61.8 and 43.2 to 61.0) a little. Rules added between 0.6.0 and 0.7.1 for open issues
+overlaps the other two (44.0 to 61.8 and 43.2 to 61.0) a little. Rules added between 0.6.0 and 0.7.3 for open issues
 may have been written near these adjacent forms; section 10 applies to them too.
 
 ## 10. Threats to validity
@@ -423,9 +465,9 @@ may have been written near these adjacent forms; section 10 applies to them too.
   published (section 6.3); and `nightmare` classes from doorplate's own research are capped at half. What the
   mitigations do not cover: the author's sense of what an address looks like shaped the templates, the shape classes
   and the gold readings. The doorplate suite was built by the same author, and its two parts carry half of the neutral weight
-  (a quarter of the score); leaving it out keeps the ranking (89.9 / 81.7 / 77.9).
+  (a quarter of the score); leaving it out keeps the ranking (90.2 / 81.9 / 78.2).
 - **The twin's gap is not measured.** A private twin of the golden set (the same recipe with an unpublished seed) was
-  drawn to catch tuning to the public draw. It has not been labeled, so v0.1.0 has no twin figure. Until it is
+  drawn to catch tuning to the public draw. It has not been labeled (deferred again for v0.2.0), so no twin figure exists. Until it is
   labeled, nothing here shows that doorplate's golden figures would hold on a fresh draw.
 - **Training and rule overlap.** libpostal was trained on OpenAddresses, which overlaps the National Address
   Database. Most public golden rows and the doorplate suite's `natural` part come from NAD, so libpostal may have seen
@@ -437,12 +479,14 @@ may have been written near these adjacent forms; section 10 applies to them too.
   how it compares outside the US.
 - **A single labeler.** No second person labeled any card, so there is no agreement figure between labelers. The 140
   highway cards (section 6.4) show the risk: a consistent habit against the schema went unseen until the run. Other
-  habits may remain; one candidate is the `number-letter` reading in section 9.
+  habits may remain. The `number-letter` reading (sections 6.6 and 9) was a second one; it was settled before the
+  v0.2.0 run, but only after earlier runs had shown that no parser makes it.
 - **Changes after the first run.** Both changes in section 6.4 were found by reading the first run's results, so they
   were made with the parsers' scores in view. Neither touches the formula or the conventions. The first run is kept
   unchanged for comparison, and the ranking is the same in every run. The 2026-11-23 run changes only the doorplate
-  version (section 6.5). doorplate 0.6.1 to 0.7.1 were written after the golden set was labeled and published, by
-  its labeler.
+  version (section 6.5). The v0.2.0 run (section 6.6) adds the `number-letter` alternative, which was also decided
+  with earlier scores in view, and moves every parser by the same 0.2 points. doorplate 0.6.1 to 0.7.3 were written
+  after the golden set was labeled and published, by its labeler.
 - **Mapping choices.** Each parser's labels reach the schema through a mapping file. Some choices are judgement calls,
   stated at the top of each file. For example, libpostal's `suburb` and `city_district` map to city, and its `level`,
   `staircase` and `entrance` map to units. A different mapping would move some figures.
@@ -453,9 +497,9 @@ may have been written near these adjacent forms; section 10 applies to them too.
 ```sh
 uv sync
 tools/libpostal/build.sh            # the pinned libpostal build (about 3 GB), or --verify an existing one
-just rescore runs/2026-11-23        # score the committed predictions again: rewrites results.md/json, git diff shows no change
+just rescore runs/2026-11-30        # score the committed predictions again: rewrites results.md/json, git diff shows no change
 just all                            # a new full run (fetch, convert, predict, score, speed) into runs/<date>/
-uv run python -m tools.report.breakdown runs/2026-11-23   # the tables in sections 7.5 and 9
+uv run python -m tools.report.breakdown runs/2026-11-30   # the tables in sections 7.5 and 9
 ```
 
 `just all` needs a clean tree and takes about 4 minutes on the machine above. The external sets are downloaded by

@@ -1,0 +1,52 @@
+{
+  "machine": "Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz; 4 of 14 CPUs usable and 49 GB visible; Linux 6.18.58.1-microsoft-standard-WSL2; Python 3.14.8",
+  "reference_profile": "4 CPUs, 8 GB",
+  "strings": 100000,
+  "distinct": 2439,
+  "reps": 5,
+  "parsers": {
+    "doorplate": {
+      "versions": {
+        "doorplate": "0.6.1"
+      },
+      "one": {
+        "procs": 1,
+        "passes": [
+          1.0654121050029062,
+          1.0660172890056856,
+          1.0664979250286706,
+          1.0657482409733348,
+          1.057371717004571
+        ],
+        "load_seconds": 0.0030981359886936843,
+        "rss_after_load_mb": 27.48828125,
+        "rss_after_parses_mb": 28.14453125,
+        "pss_total_after_load_mb": 21.26953125,
+        "per_second": 93830.79057083053,
+        "median_s": 1.0657482409733348,
+        "fastest_s": 1.057371717004571,
+        "slowest_s": 1.0664979250286706
+      },
+      "4": {
+        "procs": 4,
+        "passes": [
+          0.27270437200786546,
+          0.27440449001733214,
+          0.2725665700272657,
+          0.2740511749871075,
+          0.27860322198830545
+        ],
+        "load_seconds": 0.0030984360491856933,
+        "rss_after_load_mb": 20.48046875,
+        "rss_after_parses_mb": 21.1171875,
+        "pss_total_after_load_mb": 38.9150390625,
+        "per_second": 364895.3521352514,
+        "median_s": 0.2740511749871075,
+        "fastest_s": 0.2725665700272657,
+        "slowest_s": 0.27860322198830545
+      },
+      "install_mb": 4.872350692749023,
+      "install_what": "package and required packages: doorplate"
+    }
+  }
+}

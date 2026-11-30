@@ -1,0 +1,12 @@
+{
+  "set": "golden",
+  "set_sha256": "90bd9d8a4a35197bd0c04eb34dfb83a87a23b2b59d30f0763eb06a23b71545cb",
+  "versions": {
+    "libpostal": "25099c506612b34b23b1bfe286ca6321fcf06f35",
+    "data_checksum": "a42c356d1283c7e1ff9994b6bfc0a1015956718840e1aff8a5afae7dec237762",
+    "pypostal": "1.1.11"
+  },
+  "pin_problems": [],
+  "records": 2439,
+  "seconds": 3.7
+}

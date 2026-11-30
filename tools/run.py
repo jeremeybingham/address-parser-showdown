@@ -4,10 +4,12 @@
     uv run python -m tools.run [--date YYYY-MM-DD] [--skip-speed] [--allow-dirty]
 
 Steps, each stopping the run on failure: fetch the external sources (SHA-256 checked); convert every set to
-`build/sets/`; run every adapter on every set and refuse the run if the libpostal build is not the pinned one; copy the
-prediction files to `runs/DATE/predictions/` (committed, so anyone can rescore); score them into `runs/DATE/results.md`
-and `results.json`; measure speed and size into `runs/DATE/speed.md` and `speed.json`; write `runs/DATE/run.json` (the
-commit, parser versions, each set's SHA-256, the machine). A run folder is never overwritten: a new run is a new date.
+`build/sets/`; run the run's parsers (`RUN_PARSERS`: doorplate, usaddress, libpostal; the Rust parsers are an
+appendix, `tools/rust_appendix.py`) on every set and refuse the run if the libpostal build is not the pinned one;
+copy the prediction files to `runs/DATE/predictions/` (committed, so anyone can rescore); score them into
+`runs/DATE/results.md` and `results.json`; measure speed and size into `runs/DATE/speed.md` and `speed.json`; write
+`runs/DATE/run.json` (the commit, parser versions, each set's SHA-256, the machine). A run folder is never
+overwritten: a new run is a new date.
 The tree must be clean (the commit in `run.json` must name the code that ran) unless `--allow-dirty`.
 
     uv run python -m tools.run --rescore runs/DATE     # score a committed run again from its prediction files only
@@ -30,6 +32,8 @@ from tools.sets.common import PREDICTIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "runs"
+# The parsers of a pinned run. The registry also holds the Rust appendix parsers (#55), which are not part of it.
+RUN_PARSERS = ["doorplate", "usaddress", "libpostal"]
 SETS = ["doorplate-suite", "usaddress-tests", "libpostal-us", "senzing-us", "geocode-dev", "golden"]
 CONVERT = [
     ["tools.sets.doorplate_suite", "--fetch"],
@@ -81,7 +85,7 @@ def full_run(stamp: str, skip_speed: bool, allow_dirty: bool) -> Path:
     shutil.rmtree(PREDICTIONS, ignore_errors=True)  # no prediction of an earlier run can slip in
     step(3, total, "predict")
     for name in SETS:
-        sh("tools.sets.predict", name)
+        sh("tools.sets.predict", name, "--parsers", *RUN_PARSERS)
     problems = {}
     for meta in sorted(PREDICTIONS.glob("*/*.versions.json")):
         bad = json.loads(meta.read_text()).get("pin_problems")
@@ -96,7 +100,7 @@ def full_run(stamp: str, skip_speed: bool, allow_dirty: bool) -> Path:
     sh("scorer", "--predictions", str(out / "predictions"), "--out", str(out))
     if not skip_speed:
         step(6, total, "speed")
-        sh("tools.bench.speed", "--out", str(out))
+        sh("tools.bench.speed", "--out", str(out), "--parsers", *RUN_PARSERS)
     step(total, total, "run.json")
     write_run_json(out, stamp, started, skip_speed, tree_clean)
     print(f"run written to {out}")
@@ -105,8 +109,8 @@ def full_run(stamp: str, skip_speed: bool, allow_dirty: bool) -> Path:
 
 def write_run_json(out: Path, stamp: str, started: float, skip_speed: bool, tree_clean: bool) -> None:
     versions = {}
-    for name, cls in ADAPTERS.items():
-        a = cls()
+    for name in RUN_PARSERS:
+        a = ADAPTERS[name]()
         versions[name] = a.versions()
         if hasattr(a, "close"):
             a.close()
