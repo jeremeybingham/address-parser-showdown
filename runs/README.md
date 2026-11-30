@@ -5,7 +5,7 @@ new date, and an old run is not edited.
 
 | File | Holds |
 |---|---|
-| `predictions/<set>/<parser>.jsonl.gz` | every adapter's output on every set (native and canonical spans), with `<parser>.versions.json` (parser versions, model checksum, the set's SHA-256, pin check) |
+| `predictions/<set>/<parser>.jsonl.gz` | each run parser's output (doorplate, usaddress, libpostal; the Rust parsers are in `rust-parsers/`) on every set (native and canonical spans), with `<parser>.versions.json` (parser versions, model checksum, the set's SHA-256, pin check) |
 | `results.md`, `results.json` | the scorer's tables: record accuracy with Wilson intervals, field F1, the fine track, the Parser Score with its bootstrap interval, the sensitivity table |
 | `speed.md`, `speed.json` | speed, load time, memory and install size (step 6), measured pinned to 4 CPUs |
 | `run.json` | the commit that ran, whether the tree was clean, parser versions, each set's SHA-256, the host |

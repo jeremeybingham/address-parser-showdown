@@ -20,6 +20,23 @@ def test_dirty_tree_is_refused(tmp_path, monkeypatch):
     assert run.prepare("2026-01-02", allow_dirty=True) == tmp_path / "2026-01-02"
 
 
+def test_run_uses_only_the_run_parsers(tmp_path, monkeypatch):
+    """The Rust appendix adapters are in the registry but not in a pinned run (the 2026-11-30 run failed on them)."""
+    calls = []
+    monkeypatch.setattr(run, "RUNS", tmp_path)
+    monkeypatch.setattr(run, "clean_tree", lambda: True)
+    monkeypatch.setattr(run, "PREDICTIONS", tmp_path / "predictions")
+    monkeypatch.setattr(run, "sh", lambda *a: (calls.append(a), (tmp_path / "predictions").mkdir(exist_ok=True)))
+    monkeypatch.setattr(run, "write_run_json", lambda *a: None)
+    run.full_run("2026-01-03", skip_speed=False, allow_dirty=False)
+    assert run.RUN_PARSERS == ["doorplate", "usaddress", "libpostal"]
+    for call in calls:
+        if call[0] in ("tools.sets.predict", "tools.bench.speed"):
+            assert list(call[call.index("--parsers") + 1 :]) == run.RUN_PARSERS
+    assert sum(c[0] == "tools.sets.predict" for c in calls) == len(run.SETS)
+    assert any(c[0] == "tools.bench.speed" for c in calls)
+
+
 def test_releases_highest_per_minor_and_all():
     from tools.releases import highest_per_minor, vkey
 
