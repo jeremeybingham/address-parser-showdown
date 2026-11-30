@@ -1,6 +1,7 @@
 # The whole stack in one image: this project's Python environment and the pinned libpostal build.
 # Build:  docker build -t address-parser-showdown .      Run:  docker run --rm address-parser-showdown tools/check.sh
-# The image is large (about 3 GB of libpostal model data). Not part of CI.
+# The image is large (about 3 GB of libpostal model data). Not part of CI and not tested: pinned runs use the local
+# environment (AGENTS.md). Kept as a starting point (owner, 2026-11-30, #49).
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive LIBPOSTAL_HOME=/opt/libpostal
