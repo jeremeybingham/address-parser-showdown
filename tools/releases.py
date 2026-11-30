@@ -3,19 +3,21 @@
 
     uv run python -m tools.releases [--versions 0.3.1 0.6.2] [--reference runs/2026-11-16] [--skip-speed]
     uv run python -m tools.releases --table        # only rebuild runs/doorplate-releases/releases.md
+    uv run python -m tools.releases --all --reference runs/DATE --out runs/doorplate-history-DATE   # every release
     uv run python -m tools.releases --wheel dist/doorplate-*.whl --out local-data/scratch  # not committed
 
 Releases come from PyPI (abi3 wheels, nothing is built): the highest X.Y.Z of every X.Y, so 0.3.1 stands for 0.3.x and
-0.3.0 is not run. A release that already has a folder is skipped, so a rerun after a new release only adds that one.
-Each release runs in its own throwaway environment (`/tmp/doorplate-releases/`, deleted afterwards): the
-project's locked
-dependencies plus `doorplate==X`. The doorplate adapter is run on every set; each set's SHA-256 must equal the reference
-run's (else the reused usaddress and libpostal predictions would not match the sets, and the release is refused). The
-Parser Score is computed by the scorer on a folder made of that release's doorplate files plus the reference run's
-usaddress and libpostal files, exactly as in a pinned run. usaddress and libpostal are never rerun.
+0.3.0 is not run (`--all` runs every X.Y.Z instead). A release that already has a folder is skipped, so a rerun after
+a new release only adds that one. Each release runs in its own throwaway environment (`/tmp/doorplate-releases/`,
+deleted afterwards): the project's locked dependencies plus `doorplate==X`. The doorplate adapter is run on every set;
+each set's SHA-256 must equal the reference run's (else the reused usaddress and libpostal predictions would not match
+the sets, and the release is refused). The Parser Score is computed by the scorer on a folder made of that release's
+doorplate files plus the reference run's usaddress and libpostal files, exactly as in a pinned run. usaddress and
+libpostal are never rerun.
 
 Writes `runs/doorplate-releases/<version>/` (`predictions/<set>/doorplate.*`, `results.md|json`, `speed.md|json`,
-`release.json`) and `runs/doorplate-releases/releases.md` (one row per release; reads the folders only).
+`release.json`) and `runs/doorplate-releases/releases.md` (one row per release; reads the folders only). `--out DIR`
+writes to another folder, for a history scored on a new pinned run's sets and gold.
 
 `--wheel PATH` runs one locally built wheel instead (for example a release candidate before it is on PyPI) and needs
 `--out DIR`, so a scratch build never lands in `runs/doorplate-releases/`; the folder is named after the version the
@@ -50,13 +52,21 @@ def vkey(v: str) -> tuple[int, ...]:
     return tuple(int(x) for x in re.findall(r"\d+", v))
 
 
-def highest_per_minor() -> list[str]:
+def pypi_releases() -> list[str]:
+    """Every X.Y.Z on PyPI with at least one file that is not yanked, oldest first."""
     with urllib.request.urlopen("https://pypi.org/pypi/doorplate/json", timeout=30) as r:
         rels = json.load(r)["releases"]
+    ok = [
+        v
+        for v, files in rels.items()
+        if re.fullmatch(r"\d+\.\d+\.\d+", v) and files and not all(f.get("yanked") for f in files)
+    ]
+    return sorted(ok, key=vkey)
+
+
+def highest_per_minor(releases: list[str] | None = None) -> list[str]:
     best: dict[tuple[int, ...], str] = {}
-    for v, files in rels.items():
-        if not re.fullmatch(r"\d+\.\d+\.\d+", v) or not files or all(f.get("yanked") for f in files):
-            continue
+    for v in releases if releases is not None else pypi_releases():
         k = vkey(v)[:2]
         if k not in best or vkey(v) > vkey(best[k]):
             best[k] = v
@@ -173,7 +183,7 @@ def score_dir(out: Path, reference: Path) -> None:
         run([sys.executable, "-m", "scorer", "--predictions", str(pred), "--out", str(out)])
 
 
-def table(reference: Path, out_root: Path = OUT) -> str:
+def table(reference: Path, out_root: Path = OUT, scope: str = "the highest point release of each minor version") -> str:
     def score_row(md: str, parser: str) -> tuple[str, str]:
         m = re.search(rf"^\| {parser} \| ([^|]+) \| ([^|]+) \|$", md.split("## Parser Score")[1], re.M)
         return m.group(1).strip(), m.group(2).strip()
@@ -212,7 +222,7 @@ def table(reference: Path, out_root: Path = OUT) -> str:
     head = [
         "# doorplate releases on the showdown (appendix)",
         "",
-        "The doorplate adapter on the highest point release of each minor version, on the sets and gold of "
+        f"The doorplate adapter on {scope}, on the sets and gold of "
         f"`{reference.name}`. Made by `uv run python -m tools.releases`; a release with a folder here "
         "is not run again.",
         "",
@@ -236,6 +246,7 @@ def table(reference: Path, out_root: Path = OUT) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--versions", nargs="+", help="default: the highest X.Y.Z of every minor on PyPI")
+    ap.add_argument("--all", action="store_true", help="every X.Y.Z on PyPI, not only the highest of each minor")
     ap.add_argument("--reference", type=Path, default=ROOT / "runs" / "2026-11-16")
     ap.add_argument("--skip-speed", action="store_true")
     ap.add_argument(
@@ -260,17 +271,22 @@ def main(argv=None) -> int:
         (out_root / "releases.md").write_text(table(reference, out_root))
         print(f"wrote {out_root / 'releases.md'}")
         return 0
+    if args.all and args.versions:
+        ap.error("--all and --versions are exclusive")
+    out_root = args.out.resolve() if args.out else OUT
+    scope = "every release on PyPI" if args.all else "the highest point release of each minor version"
     if not args.table:
-        todo = [v for v in (args.versions or highest_per_minor()) if not (OUT / v).exists()]
+        wanted = args.versions or (pypi_releases() if args.all else highest_per_minor())
+        todo = [v for v in wanted if not (out_root / v).exists()]
         print(f"releases to run: {todo or 'none'}", flush=True)
         if todo:
             sha = ensure_sets(reference)
             for i, v in enumerate(todo, 1):
                 step(i, len(todo), v)
-                one_release(v, reference, sha, args.skip_speed)
-    (OUT).mkdir(parents=True, exist_ok=True)
-    (OUT / "releases.md").write_text(table(reference))
-    print(f"wrote {OUT / 'releases.md'}")
+                one_release(v, reference, sha, args.skip_speed, out_root)
+    out_root.mkdir(parents=True, exist_ok=True)
+    (out_root / "releases.md").write_text(table(reference, out_root, scope))
+    print(f"wrote {out_root / 'releases.md'}")
     return 0
 
 

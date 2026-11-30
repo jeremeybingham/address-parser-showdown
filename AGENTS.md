@@ -49,6 +49,7 @@ uv run python -m tools.bench.speed         # speed, load time, memory, install s
 uv run python -m scorer                       # score every converted set with predictions (tables; --out DIR writes results.md/json)
 just all                  # the full pinned run: fetch, convert, predict, score, speed -> runs/<date>/ (about 4 minutes; clean tree and the pinned libpostal build needed)
 just rescore runs/DATE    # score a committed run again from its prediction files only
+uv run python -m tools.releases --all --reference runs/DATE --out runs/doorplate-history-DATE   # every doorplate release on PyPI scored on a new pinned run (v0.2.0 history)
 uv run python -m tools.releases   # appendix: doorplate's highest point release of each minor from PyPI, scored with the reused usaddress/libpostal predictions -> runs/doorplate-releases/ (~4 min; skips releases already run)
 uv run python -m tools.rust_appendix   # appendix: the three Rust parsers on the sets of runs/2026-11-23, scored with its reused doorplate/usaddress/libpostal predictions -> runs/rust-parsers/ (~2 min, resumes from build/predictions; --speed-only adds the speed step)
 uv run python -m tools.releases --wheel FILE.whl --out local-data/DIR   # the same for a locally built doorplate wheel (a release candidate); output stays out of runs/

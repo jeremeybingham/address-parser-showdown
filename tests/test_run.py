@@ -18,3 +18,11 @@ def test_dirty_tree_is_refused(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="not clean"):
         run.prepare("2026-01-02", allow_dirty=False)
     assert run.prepare("2026-01-02", allow_dirty=True) == tmp_path / "2026-01-02"
+
+
+def test_releases_highest_per_minor_and_all():
+    from tools.releases import highest_per_minor, vkey
+
+    rels = sorted(["0.1.0", "0.3.0", "0.3.1", "0.10.0", "0.7.2", "0.7.10"], key=vkey)
+    assert highest_per_minor(rels) == ["0.1.0", "0.3.1", "0.7.10", "0.10.0"]
+    assert rels == ["0.1.0", "0.3.0", "0.3.1", "0.7.2", "0.7.10", "0.10.0"]
