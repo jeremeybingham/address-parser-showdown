@@ -1,8 +1,12 @@
-"""The adjudication-direction count, the highway alternative rule and the breakdown helpers, on invented cards."""
+"""The adjudication-direction count, the highway and number-letter alternative rules and the breakdown helpers.
+
+All on invented cards.
+"""
 
 import json
 
 from tools.golden.highway_alt import highway_alternatives
+from tools.golden.number_letter_alt import number_letter_alternatives
 from tools.label import direction
 
 T = "7 US Hwy 50, Zed, ZZ 00001"
@@ -28,6 +32,36 @@ def test_rural_contract_military_and_boxed_routes_do_not():
 def test_an_existing_alternative_is_not_added_twice():
     card = {"text": T, "spans": HWY, "alternatives": [{"start": 2, "end": 11, "labels": ["street_name"]}]}
     assert highway_alternatives(card) == []
+
+
+NL = "31B Zed St, Zed, ZZ 00001"
+NL_SPANS = [[0, 2, "house_number_value"], [2, 3, "unit_value"], [4, 7, "street_name"], [8, 10, "street_post_type"]]
+
+
+def test_joined_letter_gets_the_house_number_reading():
+    assert number_letter_alternatives({"text": NL, "spans": NL_SPANS, "alternatives": []}) == [
+        {"start": 0, "end": 3, "labels": ["house_number_value"]}
+    ]
+    card = {"text": NL, "spans": NL_SPANS, "alternatives": [{"start": 0, "end": 3, "labels": ["house_number_value"]}]}
+    assert number_letter_alternatives(card) == []
+
+
+def test_letter_apart_or_longer_unit_is_not_touched():
+    apart = "31 B Zed St"
+    spans = [[0, 2, "house_number_value"], [3, 4, "unit_value"], [5, 8, "street_name"]]
+    assert number_letter_alternatives({"text": apart, "spans": spans, "alternatives": []}) == []
+    joined_digits = "31B2 Zed St"
+    spans = [[0, 2, "house_number_value"], [2, 4, "unit_value"], [5, 8, "street_name"]]
+    assert number_letter_alternatives({"text": joined_digits, "spans": spans, "alternatives": []}) == []
+
+
+def test_number_letter_alternative_scores_both_readings():
+    from scorer import spans as sp
+
+    alts = number_letter_alternatives({"text": NL, "spans": NL_SPANS, "alternatives": []})
+    got = sp.readings([tuple(s) for s in NL_SPANS], alts)
+    assert sorted(map(tuple, NL_SPANS)) in got
+    assert [(0, 3, "house_number_value"), (4, 7, "street_name"), (8, 10, "street_post_type")] in got
 
 
 def test_join_words_joins_runs_of_one_label():

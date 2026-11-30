@@ -31,6 +31,7 @@ uv run python -m tools.golden.derive N          # private gold of round N -> shi
 uv run python -m tools.golden.sba            # round 10 (SBA PPP loans of $150K and over, as written): dry run; --confirm writes the private cards
 uv run python -m tools.golden.realforms      # round 12 (real Utah and Wisconsin grid and military lines, pre-labeled from the source fields); dry run unless --confirm
 uv run python -m tools.golden.highway_alt    # done 2026-11-15: the schema's street reading of a highway as an alternative (label log, phase `schema`); dry run unless --confirm, then export and derive
+uv run python -m tools.golden.number_letter_alt   # done 2026-11-30: a joined letter (`31B`) accepted as part of the house number, beside the house/unit split (label log, phase `schema`); same flow
 uv run python -m tools.label.lint [N...]      # typo check on the saved labels (state/ZIP, directions, order, uncovered words); no parser is run (`--queue` writes the hit cards; then `server review`: see tools/label/README.md)
 uv run python -m tools.label.server label N     # blind labeling of round N (http://127.0.0.1:8765/); see tools/label/README.md
 uv run python -m tools.label.server revisit     # every card marked revisit (all rounds), with its labels and private note
