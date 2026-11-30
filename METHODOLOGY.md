@@ -5,7 +5,9 @@
 > (`report/REPORT.md`). The headline is the Parser Score, formula version 1 (unchanged); the random public stratum of
 > the golden set is reported beside it (issue #26). Two changes were made after the first run (`runs/2026-11-15/`): a
 > scorer fix (an accepted alternative over several gold spans now replaces them) and the schema's street reading added
-> as an alternative on 140 highway cards. Both are in `runs/2026-11-16/` and listed in the report.
+> as an alternative on 140 highway cards. Both are in `runs/2026-11-16/` and listed in the report. Before the v0.2.0
+> run (2026-11-30), the owner accepted a letter joined to the house number (`31B`) as part of the house number: an
+> alternative on 18 cards, beside the house number and unit split (`sets/golden/MANIFEST.md`). The formula is unchanged.
 
 ## Fairness principles
 

@@ -31,6 +31,7 @@ uv run python -m tools.golden.derive N          # private gold of round N -> shi
 uv run python -m tools.golden.sba            # round 10 (SBA PPP loans of $150K and over, as written): dry run; --confirm writes the private cards
 uv run python -m tools.golden.realforms      # round 12 (real Utah and Wisconsin grid and military lines, pre-labeled from the source fields); dry run unless --confirm
 uv run python -m tools.golden.highway_alt    # done 2026-11-15: the schema's street reading of a highway as an alternative (label log, phase `schema`); dry run unless --confirm, then export and derive
+uv run python -m tools.golden.number_letter_alt   # done 2026-11-30: a joined letter (`31B`) accepted as part of the house number, beside the house/unit split (label log, phase `schema`); same flow
 uv run python -m tools.label.lint [N...]      # typo check on the saved labels (state/ZIP, directions, order, uncovered words); no parser is run (`--queue` writes the hit cards; then `server review`: see tools/label/README.md)
 uv run python -m tools.label.server label N     # blind labeling of round N (http://127.0.0.1:8765/); see tools/label/README.md
 uv run python -m tools.label.server revisit     # every card marked revisit (all rounds), with its labels and private note
@@ -48,6 +49,7 @@ uv run python -m tools.bench.speed         # speed, load time, memory, install s
 uv run python -m scorer                       # score every converted set with predictions (tables; --out DIR writes results.md/json)
 just all                  # the full pinned run: fetch, convert, predict, score, speed -> runs/<date>/ (about 4 minutes; clean tree and the pinned libpostal build needed)
 just rescore runs/DATE    # score a committed run again from its prediction files only
+uv run python -m tools.releases --all --reference runs/DATE --out runs/doorplate-history-DATE   # every doorplate release on PyPI scored on a new pinned run (v0.2.0 history)
 uv run python -m tools.releases   # appendix: doorplate's highest point release of each minor from PyPI, scored with the reused usaddress/libpostal predictions -> runs/doorplate-releases/ (~4 min; skips releases already run)
 uv run python -m tools.rust_appendix   # appendix: the three Rust parsers on the sets of runs/2026-11-23, scored with its reused doorplate/usaddress/libpostal predictions -> runs/rust-parsers/ (~2 min, resumes from build/predictions; --speed-only adds the speed step)
 uv run python -m tools.releases --wheel FILE.whl --out local-data/DIR   # the same for a locally built doorplate wheel (a release candidate); output stays out of runs/

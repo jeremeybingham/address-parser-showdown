@@ -26,7 +26,7 @@ report = [
 
 [package.metadata]
 requires-dist = [
-    { name = "doorplate", specifier = ">=0.7.1" },
+    { name = "doorplate", specifier = ">=0.7.3" },
     { name = "duckdb", specifier = ">=2.0.0" },
     { name = "numpy", specifier = ">=2.5.4" },
     { name = "usaddress", specifier = ">=0.5.16" },
@@ -143,14 +143,14 @@ wheels = [
 
 [[package]]
 name = "doorplate"
-version = "0.7.1"
+version = "0.7.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/bf/62/8b0096282cd6e0b0de79be6b0f0ac2ed402f7b78d99807b0956e2c884bf1/doorplate-0.7.1.tar.gz", hash = "sha256:eab0a520f71509047189742756fcc07298e1a6867c5f7ce6623c0379f95f39d5", size = 1016146, upload-time = "2026-11-23T01:44:26.37Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9d/87/4d5d79b8e3c8a31eb47792f718d7a347683bb062c87fe6e02e99fc9979c5/doorplate-0.7.3.tar.gz", hash = "sha256:319b2b7a224e4fede84e9e8f5384870f7535241efc0c786e7c17fc3ddbb31fab", size = 1018121, upload-time = "2026-11-30T16:43:38.052Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fa/c9/018d2cb402300e7f5384cad51121296822d107e1cf72fef6c7b1260ac301/doorplate-0.7.1-cp310-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:5a3dd4b1bfd82bc0309b899f59d26df28863fbdc89402d965cf02750c1fb0553", size = 5012644, upload-time = "2026-11-23T01:44:19.146Z" },
-    { url = "https://files.pythonhosted.org/packages/a7/e2/38552e60c0fad4dd86cd343a5d426f52db143cab86333e4c069e4a23dabe/doorplate-0.7.1-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:2df9f254f2829102896e38a408036c0466e950721eb1766594a3ef7ad764f3cd", size = 2539115, upload-time = "2026-11-23T01:44:21.156Z" },
-    { url = "https://files.pythonhosted.org/packages/65/0a/e33c5196b0fbc498e41fcd2645bcb6f32fd0964af210647231c85a7beeb5/doorplate-0.7.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:cd0c1dd8c68bd3db14f929355480b996b7e96629bc4733d5df1c9c72e8d94222", size = 2571637, upload-time = "2026-11-23T01:44:23.019Z" },
-    { url = "https://files.pythonhosted.org/packages/85/9d/fb7638c78b25c072955935173c928a4815f2372a9647299f4524585ca52a/doorplate-0.7.1-cp310-abi3-win_amd64.whl", hash = "sha256:94605c19a1b21fc752b0888de5b69d4b06aa8bd39d2a1ea0c2b8108fc11a93d8", size = 2509101, upload-time = "2026-11-23T01:44:24.649Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/6b/97ec2f1ec739301f54eb328e3d01c7c1846f2a8da7216a415fda082f4639/doorplate-0.7.3-cp310-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:71cbe85a4eb24071dfa71592abff24199c1dccf289160b484fd0bc15d6395c19", size = 5034935, upload-time = "2026-11-30T16:43:30.919Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/e7/ffe7b9bf609bd3406a5420481729e4d3fb2b72610c5373a8347850dd218a/doorplate-0.7.3-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:a960e8ffee18927610b87c668a795410103d29925338288d05a1c3009facbeb1", size = 2543790, upload-time = "2026-11-30T16:43:33.076Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/47/cef25fb17dcd5f8535bb200fe7ba0c5e5215a455f2ddfd2281f5fa11d735/doorplate-0.7.3-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:65ef3dde78af297fc27ef9c7d75c6763fe751ecb7ad8ffe9e04cfd32f2c12e89", size = 2592002, upload-time = "2026-11-30T16:43:34.562Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/23/3e4e407c597ee2d42e6698ac513ee5749b6b84da7a11b9e8f36b040b81c8/doorplate-0.7.3-cp310-abi3-win_amd64.whl", hash = "sha256:a4eb0099e0edaefbab9369be7c26ad69de194e1c782e1c896651aea844b3b8f8", size = 2509261, upload-time = "2026-11-30T16:43:36.581Z" },
 ]
 
 [[package]]

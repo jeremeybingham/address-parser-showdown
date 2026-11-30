@@ -249,14 +249,14 @@ owner marked "remove" were added to `removed.jsonl` (now 69; 27 non-address, 1 g
 Shipped: **2,439** cards; held: 0 (14 held for a common place or road word; the owner cleared them to ship, `OWNER_OK` in `derive.py`). Round 10 had no provenance rows (added by `tools/golden/sba.py`); round 11's rows were
 written from renumbered cards, with 4 ids repeated and 4 missing (fixed in `tools/golden/sample.py`).
 - `gold/round-1.jsonl`: `4b73a1604719aec6cd5347e19f896584d80390f44059b1132a9688b4fe9f90e9`
-- `gold/round-2.jsonl`: `2b9cdcf8b46fc061c145a953d02a5ad2b1f01507f3f832d501bb54e6d2ee14ad`
-- `gold/round-3.jsonl`: `b1ad7904697652a490c6b755a9753bd39b34fe87272bd1d3ec49e983fc7cf1bd`
-- `gold/round-4.jsonl`: `80a2b5180224b36904235bc9a495f4d12ff2a74b2cf635fd5b0058ac4564a3ed`
-- `gold/round-5.jsonl`: `179da4179f5b81e27541d3c7d3e8442ef090f1ce23e961c966bdf2fb4d214cee`
-- `gold/round-6.jsonl`: `c78095ba0aa0da8e88493712a5968e90f7fcdb4253ef010012f8c0a0f482f79b`
+- `gold/round-2.jsonl`: `f1dd8a943fb11b1ca8d413792bac7bd830a3a4d6fb84dabed117e565de576a45`
+- `gold/round-3.jsonl`: `a053ee7aa256725b9b70380d93def3040993c700a72b145498ab249f1f806ab1`
+- `gold/round-4.jsonl`: `b28f89a14a3ada8838030799da4036f6cd1797f435a23ee3964d91dcd3f888b6`
+- `gold/round-5.jsonl`: `a563f4e5fee4d93c8ec1d59e692ea12c818f88b6d03b449aebde7c30a2c583f0`
+- `gold/round-6.jsonl`: `4b15cb15ca85afaa954a9e0b686212f10c1c967fc28280a0e1f3530a17444bcd`
 - `gold/round-7.jsonl`: `fe78efda0c9fccddf6594d7b2c5390bde7567411b9528d919b56fd2f46e0a00f`
 - `gold/round-8.jsonl`: `f72a0a36ba972adbaef02ec930af077162fff978fba82f993d01b0b3c5087ec2`
-- `gold/round-9.jsonl`: `c5543331c97b6053987d9218195f3ad96c9c4a172a0f140370ba59bff1c9d0dc`
+- `gold/round-9.jsonl`: `27a98ef16810752feb9d834ebc2be5424fc3ef6b22f3aefae73439eb2a626e74`
 - `gold/round-10.jsonl`: `309d2934580eb2b303937daf1575ae8921923529b30b1515779f14708d86aafa`
 - `gold/round-11.jsonl`: `2e51c22bbc8d61bad53afbfe0bde44c8f896f5ea6253061ca42f82dcd0189aaf`
 - `gold/round-12.jsonl`: `9df2d85a2e6533f5371b99956cdd171fbee98853e714849c4026a99a10b669b5`
@@ -271,3 +271,14 @@ spans, the form 30 cards already had by hand. The rule reads the gold only (`too
 run); it was found after the first run from the count of records no parser reads right, and is listed in the report.
 Cards by round: 7, 15, 23, 14, 13, 14, 4, 27, 3, 13, 7, 0 (rounds 1 to 12; round 8 has 29 alternatives on 27 cards).
 Spans, flags and tiers are unchanged; the checksums above are the files after the change.
+
+## Number-letter alternatives (2026-11-30, before the v0.2.0 run)
+
+18 cards read a letter joined to the house number (`31B Cedar St`) as house number `31` and unit `B` (`unit_value`).
+No convention covered that reading and no parser makes it (v0.1.0 report, section 9; issue #47). The owner decided that
+`31B` reads as the house number and that the house number and unit split is accepted too. Each card gets one
+alternative over the number and the letter, labeled `house_number_value`. The split stays as the primary spans,
+because an alternative stands for a single span. The scorer accepts either reading. The rule reads the gold only
+(`tools/golden/number_letter_alt.py`; no parser is run). A letter written apart (`31 B`) is left to the
+`letter-after-number` convention. Cards by round: 0, 6, 2, 3, 1, 4, 0, 0, 2, 0, 0, 0 (rounds 1 to 12). Spans, flags and
+tiers are unchanged. The checksums above are the files after the change.

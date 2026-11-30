@@ -125,7 +125,8 @@ marks set): glance at them with `server revisit`, fix any card, and clear the ma
 ## Rules applied after a run (phase `schema`)
 
 A fix of the gold by a rule that reads only the gold, decided by the owner after a run, is appended to the round log as
-phase `schema` (the log is never rewritten), then exported and derived as usual. The one so far is
+phase `schema` (the log is never rewritten), then exported and derived as usual. The first was
 `tools.golden.highway_alt` (2026-11-15: the schema's street reading of a numbered highway added as an alternative on 140
-cards). `tools.label.direction` leaves `schema` saves out when it counts which way adjudication moved the gold. Each such
+cards), then `tools.golden.number_letter_alt` (2026-11-30: a letter joined to the house number, `31B`, accepted as part
+of the house number on 18 cards). `tools.label.direction` leaves `schema` saves out when it counts which way adjudication moved the gold. Each such
 change is listed in `sets/golden/MANIFEST.md` and in the report.
