@@ -8,29 +8,31 @@ The question it answers: given a one-line US address, which parser splits it int
 state and ZIP correctly most often, on addresses that look like real data and not only on tidy examples? The answer is
 meant to hold up for people choosing a parser and for the authors of the parsers compared.
 
-## Status (2026-11-23): initial result, rerun with doorplate 0.7.1
+## Status (2026-11-30): v0.2.0 run, doorplate 0.7.3
 
-**The full pinned run is done, and was rerun on 2026-11-23 with doorplate 0.7.1.** The golden set is labeled and adjudicated (2,439 shipped records), the scorer and
+**The v0.2.0 pinned run is done (2026-11-30, doorplate 0.7.3).** The golden set is labeled and adjudicated (2,439 shipped records), the scorer and
 the pre-registered Parser Score formula are fixed, and all three parsers were run at pinned versions. This is an
 **initial result**: one labeler, one golden set, one reference machine, and doorplate's author wrote the golden set and the
 report. Read it with the limitations below, and treat the ranking as a first measurement to be checked, not a verdict.
 
 Full report: **[`report/REPORT.md`](report/REPORT.md)**, also as a typeset PDF with charts:
 **[`report/REPORT.pdf`](report/REPORT.pdf)** (earlier reports, kept as published, are listed in [`report/README.md`](report/README.md)). Both are written from the pinned run
-[`runs/2026-11-23/`](runs/2026-11-23/) (tables in its [`results.md`](runs/2026-11-23/results.md) and
-[`speed.md`](runs/2026-11-23/speed.md)). doorplate 0.7.1, usaddress 0.5.16 and libpostal (Senzing model 1.2.0), all at
-default settings. The v0.1.0 run [`runs/2026-11-16/`](runs/2026-11-16/) (doorplate 0.6.0) is kept; usaddress's and
-libpostal's predictions are byte-identical in both runs (report section 6.5).
+[`runs/2026-11-30/`](runs/2026-11-30/) (tables in its [`results.md`](runs/2026-11-30/results.md) and
+[`speed.md`](runs/2026-11-30/speed.md)). doorplate 0.7.3, usaddress 0.5.16 and libpostal (Senzing model 1.2.0), all at
+default settings. The earlier runs are kept: [`runs/2026-11-16/`](runs/2026-11-16/) (v0.1.0, doorplate 0.6.0) and
+[`runs/2026-11-23/`](runs/2026-11-23/) (doorplate 0.7.1). The v0.2.0 run's prediction files are byte-identical to
+2026-11-23's; its only gold change is the `number-letter` alternative, which moves every Parser Score by 0.2 (report
+section 6.6).
 
 ### Summary of the initial result
 
 | | doorplate | usaddress | libpostal |
 |---|---|---|---|
-| **Parser Score** (95% interval) | **91.8** (90.7 to 92.9) | **84.7** (83.4 to 86.0) | **80.8** (79.5 to 82.2) |
-| Golden set, `normal` / `hard` / `nightmare` | 94.9 / 92.4 / 73.0 | 93.6 / 88.5 / 51.3 | 91.8 / 70.9 / 54.0 |
+| **Parser Score** (95% interval) | **92.0** (90.9 to 93.1) | **84.9** (83.6 to 86.2) | **81.0** (79.7 to 82.3) |
+| Golden set, `normal` / `hard` / `nightmare` | 96.0 / 92.4 / 73.0 | 94.6 / 88.5 / 51.3 | 92.8 / 70.9 / 54.0 |
 | Golden set, random public stratum (829 records) | 93.7 | 93.0 | 91.3 |
-| Strings per second, one process | 116,534 | 8,947 | 15,565 |
-| Memory after loading, one process | 25 MB | 27 MB | 2,958 MB |
+| Strings per second, one process | 116,327 | 9,036 | 14,884 |
+| Memory after loading, one process | 27 MB | 27 MB | 2,958 MB |
 
 The Parser Score is coarse record accuracy (a record is right when every house number, street, unit, PO box, route,
 city, state and ZIP span matches), half on the golden set's three tiers and half on four neutral outside sets. Speed
@@ -46,7 +48,9 @@ and cost are never part of it.
 - **A scoring fault was fixed after the first run** (the 2026-11-15 run is kept unchanged; its Parser Scores were
   86.0, 80.2 and 76.0). The prediction files are byte-identical; only the scorer and 140 highway cards changed, and the
   ranking did not. The report's section 6.4 gives the details.
-- **Cost:** doorplate is about five times faster than libpostal and eight times faster than usaddress in one process;
+- **A gold reading was settled before the v0.2.0 run:** a letter joined to the house number (`31B`) now reads as
+  part of the number, with the house/unit split kept as an alternative (report section 6.6). Every parser gained 0.2.
+- **Cost:** doorplate is about eight times faster than libpostal and 13 times faster than usaddress in one process;
   libpostal needs about 3 GB of memory and disk where the other two need under 30 MB.
 
 Not done yet: a second labeler or outside review of the gold, more parsers through the adapter route, and
@@ -57,11 +61,11 @@ later runs (each a new dated folder under `runs/`). The plan and its step issues
 |---|---|
 | Label schema and conventions list | Done ([`schema/`](schema/README.md)) |
 | Adapters for doorplate, usaddress and libpostal, with a conformance test and mapping tables | Done ([`adapters/`](adapters/README.md)); the libpostal build is pinned |
-| Adapters for three Rust-only parsers (`address_parser`, `addrust`, `us_address_parser`) | Done, conformance passes; not yet in a pinned run (tracker #49) |
+| Adapters for three Rust-only parsers (`address_parser`, `addrust`, `us_address_parser`) | Done, conformance passes; scored in an appendix ([`report/RUST-PARSERS.md`](report/RUST-PARSERS.md)), not in the pinned run |
 | Existing test sets (doorplate's suite, usaddress's and libpostal's own tests, Senzing's US rows, the geocode benchmark) | Converted and scored ([`tools/sets/`](tools/sets/README.md)) |
 | Golden set: design, sampling, hand labeling, blind adjudication | Done: 2,439 records in twelve rounds ([`sets/golden/`](sets/golden/COMPOSITION.md)) |
 | Scorer and Parser Score | Done; formula version 1, fixed before the first run ([`scorer/`](scorer/README.md)) |
-| Pinned run, speed and cost | Done: [`runs/2026-11-16/`](runs/2026-11-16/) (v0.1.0), [`runs/2026-11-23/`](runs/2026-11-23/) (doorplate 0.7.1) |
+| Pinned run, speed and cost | Done: [`runs/2026-11-16/`](runs/2026-11-16/) (v0.1.0), [`runs/2026-11-23/`](runs/2026-11-23/) (doorplate 0.7.1), [`runs/2026-11-30/`](runs/2026-11-30/) (v0.2.0) |
 | Research report | Done: [`report/REPORT.md`](report/REPORT.md), and as a PDF with charts: [`report/REPORT.pdf`](report/REPORT.pdf) |
 
 ## How the comparison is kept fair

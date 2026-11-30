@@ -2,10 +2,11 @@
 
 | Report | Run | doorplate | Status |
 |---|---|---|---|
-| [`REPORT.md`](REPORT.md), [`REPORT.pdf`](REPORT.pdf) | [`runs/2026-11-23/`](../runs/2026-11-23/) | 0.7.1 | **latest** |
+| [`REPORT.md`](REPORT.md), [`REPORT.pdf`](REPORT.pdf) | [`runs/2026-11-30/`](../runs/2026-11-30/) | 0.7.3 | **latest** (v0.2.0) |
+| [`REPORT-2026-11-23.md`](REPORT-2026-11-23.md), [`REPORT-2026-11-23.pdf`](REPORT-2026-11-23.pdf) | [`runs/2026-11-23/`](../runs/2026-11-23/) | 0.7.1 | kept as published |
 | [`REPORT-2026-11-16.md`](REPORT-2026-11-16.md), [`REPORT-2026-11-16.pdf`](REPORT-2026-11-16.pdf) | [`runs/2026-11-16/`](../runs/2026-11-16/) | 0.6.0 | v0.1.0 report, kept as published |
 
-`REPORT.md` is always the latest research report; its section 6.5 says what changed since the one before. Earlier
+`REPORT.md` is always the latest research report; the last subsection of its section 6 says what changed since the one before. Earlier
 reports are kept as they were published, named by their run date, and are never edited (their links into `runs/` still
 work, since they sit in the same folder). When a new run gets a new report, first copy `REPORT.md` and `REPORT.pdf` to
 `REPORT-<its run date>.md` and `.pdf` unchanged, then write the new one in `REPORT.md` and add a row above.
