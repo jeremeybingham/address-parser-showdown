@@ -1,0 +1,10 @@
+{
+  "set": "golden",
+  "set_sha256": "90bd9d8a4a35197bd0c04eb34dfb83a87a23b2b59d30f0763eb06a23b71545cb",
+  "versions": {
+    "doorplate": "0.3.0"
+  },
+  "pin_problems": [],
+  "records": 2439,
+  "seconds": 0.1
+}
