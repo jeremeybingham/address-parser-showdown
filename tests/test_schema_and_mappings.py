@@ -21,7 +21,8 @@ def test_schema_parents_are_coarse_and_scopes_valid():
 
 
 @pytest.mark.parametrize(
-    "name", ["doorplate", "usaddress", "libpostal", "us_address_parser", "addrust", "address_parser"]
+    "name",
+    ["doorplate", "usaddress", "libpostal", "us_address_parser", "addrust", "address_parser", "llm"],
 )
 def test_mapping_targets_exist(name):
     assert Mapping(name).claims <= set(schema.labels())

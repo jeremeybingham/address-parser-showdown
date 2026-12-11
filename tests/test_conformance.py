@@ -1,19 +1,22 @@
 import pytest
 
-from adapters import conformance, libpostal_parser, rust_worker
+from adapters import conformance, libpostal_parser, llm_parser, rust_worker
 from adapters.registry import ADAPTERS
 
 RUST = {"us_address_parser", "addrust", "address_parser"}
 
 
 @pytest.mark.parametrize(
-    "name", ["doorplate", "usaddress", "libpostal", "us_address_parser", "addrust", "address_parser"]
+    "name",
+    ["doorplate", "usaddress", "libpostal", "us_address_parser", "addrust", "address_parser", "llm", "llm_fewshot"],
 )
 def test_adapter_conforms(name):
     if name == "libpostal" and not libpostal_parser.available():
         pytest.skip("no libpostal build (tools/libpostal/build.sh, or set LIBPOSTAL_HOME)")
     if name in RUST and not rust_worker.available():
         pytest.skip("no Rust worker build (cargo build --release --locked in tools/rust-parsers)")
+    if name.startswith("llm") and not llm_parser.available():
+        pytest.skip("no llama-server at LLM_URL (see adapters/llm_parser.py)")
     adapter = ADAPTERS[name]()
     try:
         assert conformance.check(adapter) == []
