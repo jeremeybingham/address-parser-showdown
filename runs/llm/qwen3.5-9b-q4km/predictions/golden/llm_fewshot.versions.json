@@ -1,0 +1,14 @@
+{
+  "set": "golden",
+  "set_sha256": "90bd9d8a4a35197bd0c04eb34dfb83a87a23b2b59d30f0763eb06a23b71545cb",
+  "versions": {
+    "model": "Qwen3.5-9B-Q4_K_M.gguf",
+    "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+    "llama.cpp": "b13171-88405c1af",
+    "prompt_sha256": "22ebb2bdb8ddd69270c28cd70270e7427dfd32dafa7dc848098a2491d23c7145",
+    "decoding": "temperature 0, seed 1234, thinking off, JSON schema"
+  },
+  "pin_problems": [],
+  "records": 2439,
+  "seconds": 1227.9
+}
