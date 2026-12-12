@@ -20,6 +20,7 @@ import tempfile
 from pathlib import Path
 
 from adapters import llm_parser
+from adapters.registry import ADAPTERS
 from tools.releases import run
 from tools.run import git, step
 from tools.sets.common import PREDICTIONS, set_path, sha256
@@ -27,6 +28,17 @@ from tools.sets.common import PREDICTIONS, set_path, sha256
 ROOT = Path(__file__).resolve().parents[1]
 REUSED = ["doorplate", "usaddress", "libpostal"]
 SET = "golden"
+
+
+def reusable(parser: str, set_sha: str) -> bool:
+    """A finished prediction file in build/ from the same set, model file and prompt (so a failed run resumes)."""
+    meta_path = PREDICTIONS / SET / f"{parser}.versions.json"
+    if not meta_path.exists():
+        return False
+    meta = json.loads(meta_path.read_text())
+    adapter = ADAPTERS[parser]()
+    now = {"model": llm_parser.loaded_model().name, "prompt_sha256": adapter.prompt_sha256()}
+    return meta["set_sha256"] == set_sha and all(meta["versions"].get(k) == v for k, v in now.items())
 
 
 def main(argv=None) -> int:
@@ -46,6 +58,9 @@ def main(argv=None) -> int:
     total = len(args.parsers) + 1
     for i, p in enumerate(args.parsers, 1):
         step(i, total, f"predict {p}")
+        if reusable(p, ref_meta["set_sha256"]):
+            print(f"  reusing build/predictions/{SET}/{p} (same set, model and prompt)")
+            continue
         run([sys.executable, "-m", "tools.sets.predict", SET, "--parsers", p])
     (out / "predictions" / SET).mkdir(parents=True)
     for p in args.parsers:
@@ -61,7 +76,9 @@ def main(argv=None) -> int:
             for f in (reference / "predictions" / SET).glob(f"{p}.*"):
                 shutil.copy(f, pred / f.name)
         parsers = ",".join([*REUSED, *args.parsers])
-        run([sys.executable, "-m", "scorer", "--predictions", str(pred.parent), "--parsers", parsers, "--out", str(out)])
+        run(
+            [sys.executable, "-m", "scorer", "--predictions", str(pred.parent), "--parsers", parsers, "--out", str(out)]
+        )
     versions = {
         p: json.loads((out / "predictions" / SET / f"{p}.versions.json").read_text())["versions"] for p in args.parsers
     }

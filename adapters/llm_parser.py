@@ -217,13 +217,19 @@ def available() -> bool:
         return False
 
 
+def loaded_model() -> Path:
+    """The model file the server has loaded."""
+    with urllib.request.urlopen(URL + "/props", timeout=10) as r:
+        return Path(json.load(r).get("model_path", ""))
+
+
 class LlmAdapter(Adapter):
     name = "llm"
     few_shot = False
     cannot_cover = True  # pieces the model rewrote are left out
 
     def __init__(self):
-        self.mapping = Mapping("llm")
+        self.mapping = Mapping(self.name)
         self.system = RULES.replace("{labels}", label_lines())
         self.examples = few_shot_messages() if self.few_shot else []
 
@@ -257,10 +263,10 @@ class LlmAdapter(Adapter):
     def versions(self) -> dict[str, str]:
         with urllib.request.urlopen(URL + "/props", timeout=10) as r:
             props = json.load(r)
-        model = props.get("model_path", "")
+        model = Path(props.get("model_path", ""))
         return {
-            "model": Path(model).name,
-            "model_sha256": file_sha256(model) if Path(model).is_file() else "unknown",
+            "model": model.name,
+            "model_sha256": file_sha256(str(model)) if model.is_file() else "unknown",
             "llama.cpp": str(props.get("build_info", "unknown")),
             "prompt_sha256": self.prompt_sha256(),
             "decoding": f"temperature 0, seed {SEED}, thinking off, JSON schema",

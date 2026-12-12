@@ -1,7 +1,7 @@
 """The local LLM adapter's placement and prompt pieces (no server needed)."""
 
 from adapters.base import Mapping, Span
-from adapters.llm_parser import FEW_SHOT, output_labels, place, response_schema
+from adapters.llm_parser import FEW_SHOT, LlmFewShotAdapter, output_labels, place, response_schema
 
 
 def test_place_in_order_ignoring_case_and_skipping_rewrites():
@@ -31,3 +31,9 @@ def test_labels_schema_examples_and_mapping_agree():
         assert {lab for _, lab in pieces} <= set(labels)
         covered = {i for s in spans for i in range(s.start, s.end)}
         assert all(i in covered for i, ch in enumerate(text) if ch.isalnum())
+
+
+def test_each_llm_adapter_has_its_mapping_file():
+    """The scorer loads `Mapping(parser name)`: the 2026-12-11 run failed at scoring without `llm_fewshot.toml`."""
+    assert Mapping("llm").rules == Mapping("llm_fewshot").rules
+    assert LlmFewShotAdapter.name == "llm_fewshot"
